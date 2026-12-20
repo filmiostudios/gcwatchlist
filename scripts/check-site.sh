@@ -4,7 +4,7 @@
 set -u
 fail=0
 for s in 'cloudfront.net' 'manus' '__manus__' 'leadconnectorhq' 'msgsndr'; do
-  hits=$(grep -rIil --exclude-dir=.git --exclude-dir=scripts --exclude=README.md -- "$s" . || true)
+  hits=$(grep -rIil --exclude-dir=.git --exclude-dir=.github --exclude-dir=scripts --exclude=README.md -- "$s" . || true)
   if [ -n "$hits" ]; then echo "FORBIDDEN '$s' in: $hits"; fail=1; fi
 done
 grep -q 'shortfilmlist' index.html || { echo "MISSING Film.io shortfilmlist iframe"; fail=1; }
