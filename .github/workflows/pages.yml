@@ -1,0 +1,46 @@
+name: Verify and deploy GitHub Pages
+
+# D3511 (Bryan, 18 Dec 2026): this site moves off Manus to GitHub Pages. Pull requests run the site check;
+# a push to main publishes only the site files (index.html, assets, .nojekyll and other root web files).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Site check
+        run: sh scripts/check-site.sh
+      - name: Collect site files
+        run: |
+          mkdir _site
+          cp -R index.html assets .nojekyll _site/
+          find . -maxdepth 1 -type f \( -name '*.html' -o -name '*.ico' -o -name '*.png' -o -name '*.svg' -o -name '*.webmanifest' -o -name 'robots.txt' \) ! -name index.html -exec cp {} _site/ \;
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
