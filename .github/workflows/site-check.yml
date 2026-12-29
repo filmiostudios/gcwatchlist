@@ -1,0 +1,19 @@
+name: Site check
+
+# Hosted on Cloudflare Pages (D3714, Bryan, 21 Dec 2026): Cloudflare builds and publishes main itself (project filmio-gcwatchlist).
+# This workflow only runs the site check on pull requests and on main. It publishes nothing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Site check
+        run: sh scripts/check-site.sh
